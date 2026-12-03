@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2b">
+  <title>AutoGestão | Cadastro de automóveis</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="AutoGestão, início">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Auto<span class="brand-light">Gestão</span></span>
+      </a>
+      <p class="sidebar-label">GERENCIAMENTO</p>
+      <nav class="navigation" aria-label="Seções">
+        <button class="nav-link active" type="button" data-section="veiculos" data-test="nav-veiculos">
+          <span aria-hidden="true">▰</span> Veículos
+        </button>
+        <button class="nav-link" type="button" data-section="clientes" data-test="nav-clientes">
+          <span aria-hidden="true">♙</span> Clientes
+        </button>
+        <button class="nav-link" type="button" data-section="montadoras" data-test="nav-montadoras">
+          <span aria-hidden="true">⚙</span> Montadoras
+        </button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <div><strong>API conectada</strong><small>Mesmo endereço do servidor</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PAINEL DE CONTROLE</p>
+          <h1 id="page-title" data-test="page-title">Veículos</h1>
+        </div>
+        <span class="topbar-badge"><span class="status-dot"></span> Sistema ativo</span>
+      </header>
+
+      <section class="summary-grid" aria-label="Resumo de cadastros">
+        <article class="summary-card">
+          <span class="summary-icon vehicle-icon" aria-hidden="true">▰</span>
+          <div><p>Veículos cadastrados</p><strong id="count-veiculos" data-test="count-veiculos">—</strong></div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon client-icon" aria-hidden="true">♙</span>
+          <div><p>Clientes cadastrados</p><strong id="count-clientes" data-test="count-clientes">—</strong></div>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon maker-icon" aria-hidden="true">⚙</span>
+          <div><p>Montadoras cadastradas</p><strong id="count-montadoras" data-test="count-montadoras">—</strong></div>
+        </article>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" data-test="notice" hidden></div>
+
+      <section class="content-section active" id="section-veiculos" data-test="section-veiculos">
+        <div class="section-heading">
+          <div><p class="eyebrow">FROTA</p><h2>Veículos</h2><p class="section-subtitle">Gerencie os veículos e seus vínculos.</p></div>
+          <button class="button button-secondary new-button" type="button" data-reset="veiculos" data-test="new-veiculo">+ Novo veículo</button>
+        </div>
+        <div class="workspace-grid">
+          <form class="panel form-panel" id="form-veiculos" data-resource="veiculos" data-test="form-veiculos">
+            <div class="panel-heading"><div><h3 id="form-title-veiculos">Adicionar veículo</h3><p>Preencha os dados abaixo.</p></div><span class="form-symbol">01</span></div>
+            <input type="hidden" name="id" data-test="field-veiculo-id">
+            <label>Montadora<select name="idMontadora" required data-test="field-veiculo-montadora"><option value="">Selecione uma montadora</option></select></label>
+            <label>Cliente<select name="idCliente" required data-test="field-veiculo-cliente"><option value="">Selecione um cliente</option></select></label>
+            <div class="field-row">
+              <label>Modelo<input name="modelo" required minlength="2" maxlength="60" placeholder="Ex.: Corolla" data-test="field-veiculo-modelo"></label>
+              <label>Placa<input name="placa" required minlength="5" maxlength="10" placeholder="ABC1D23" data-test="field-veiculo-placa"></label>
+            </div>
+            <div class="field-row">
+              <label>Ano<input name="ano" type="number" required min="1886" placeholder="2024" data-test="field-veiculo-ano"></label>
+              <label>Cor<input name="cor" required minlength="2" maxlength="30" placeholder="Prata" data-test="field-veiculo-cor"></label>
+            </div>
+            <label>Valor (R$)<input name="valor" type="number" required step="0.01" placeholder="0,00" data-test="field-veiculo-valor"></label>
+            <div class="form-actions"><button class="button button-primary" type="submit" data-test="submit-veiculo">Salvar veículo</button><button class="button button-text cancel-button" type="button" data-reset="veiculos" data-test="cancel-veiculo" hidden>Cancelar edição</button></div>
+          </form>
+          <div class="panel table-panel">
+            <div class="table-heading"><div><h3>Veículos cadastrados</h3><p>Lista atualizada diretamente pela API.</p></div><button class="icon-button" type="button" data-refresh aria-label="Atualizar lista" data-test="refresh-veiculos">↻</button></div>
+            <div class="table-wrap"><table><thead><tr><th>VEÍCULO</th><th>PLACA / ANO</th><th>PROPRIETÁRIO</th><th>VALOR</th><th>AÇÕES</th></tr></thead><tbody id="table-veiculos" data-test="table-veiculos"></tbody></table></div>
+            <p class="empty-state" id="empty-veiculos" data-test="empty-veiculos" hidden>Nenhum veículo cadastrado.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="section-clientes" data-test="section-clientes" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">RELACIONAMENTO</p><h2>Clientes</h2><p class="section-subtitle">Cadastre clientes e seus endereços.</p></div>
+          <button class="button button-secondary new-button" type="button" data-reset="clientes" data-test="new-cliente">+ Novo cliente</button>
+        </div>
+        <div class="workspace-grid">
+          <form class="panel form-panel" id="form-clientes" data-resource="clientes" data-test="form-clientes">
+            <div class="panel-heading"><div><h3 id="form-title-clientes">Adicionar cliente</h3><p>O endereço é preenchido pelo CEP.</p></div><span class="form-symbol">02</span></div>
+            <input type="hidden" name="id" data-test="field-cliente-id">
+            <label>Nome completo<input name="nome" required minlength="3" maxlength="100" placeholder="Nome do cliente" data-test="field-cliente-nome"></label>
+            <label>CPF<input name="cpf" required maxlength="14" placeholder="000.000.000-00" data-test="field-cliente-cpf"></label>
+            <div class="field-row">
+              <label>CEP<input name="cep" required inputmode="numeric" minlength="8" maxlength="9" placeholder="00000-000" data-test="field-cliente-cep"></label>
+              <label>Número<input name="numero" required placeholder="Nº" data-test="field-cliente-numero"></label>
+            </div>
+            <label>Complemento <span class="optional">(opcional)</span><input name="complemento" maxlength="100" placeholder="Apartamento, bloco..." data-test="field-cliente-complemento"></label>
+            <div class="form-actions"><button class="button button-primary" type="submit" data-test="submit-cliente">Salvar cliente</button><button class="button button-text cancel-button" type="button" data-reset="clientes" data-test="cancel-cliente" hidden>Cancelar edição</button></div>
+          </form>
+          <div class="panel table-panel">
+            <div class="table-heading"><div><h3>Clientes cadastrados</h3><p>Endereços obtidos pelo serviço ViaCEP.</p></div><button class="icon-button" type="button" data-refresh aria-label="Atualizar lista" data-test="refresh-clientes">↻</button></div>
+            <div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>CPF</th><th>ENDEREÇO</th><th>AÇÕES</th></tr></thead><tbody id="table-clientes" data-test="table-clientes"></tbody></table></div>
+            <p class="empty-state" id="empty-clientes" data-test="empty-clientes" hidden>Nenhum cliente cadastrado.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="section-montadoras" data-test="section-montadoras" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">FABRICANTES</p><h2>Montadoras</h2><p class="section-subtitle">Gerencie as fabricantes dos veículos.</p></div>
+          <button class="button button-secondary new-button" type="button" data-reset="montadoras" data-test="new-montadora">+ Nova montadora</button>
+        </div>
+        <div class="workspace-grid">
+          <form class="panel form-panel" id="form-montadoras" data-resource="montadoras" data-test="form-montadoras">
+            <div class="panel-heading"><div><h3 id="form-title-montadoras">Adicionar montadora</h3><p>Informe os dados da fabricante.</p></div><span class="form-symbol">03</span></div>
+            <input type="hidden" name="id" data-test="field-montadora-id">
+            <label>Nome<input name="nome" required minlength="3" maxlength="60" placeholder="Ex.: Toyota" data-test="field-montadora-nome"></label>
+            <label>País de origem<input name="pais" placeholder="Ex.: Japão" data-test="field-montadora-pais"></label>
+            <div class="form-actions"><button class="button button-primary" type="submit" data-test="submit-montadora">Salvar montadora</button><button class="button button-text cancel-button" type="button" data-reset="montadoras" data-test="cancel-montadora" hidden>Cancelar edição</button></div>
+          </form>
+          <div class="panel table-panel">
+            <div class="table-heading"><div><h3>Montadoras cadastradas</h3><p>Fabricantes disponíveis na API.</p></div><button class="icon-button" type="button" data-refresh aria-label="Atualizar lista" data-test="refresh-montadoras">↻</button></div>
+            <div class="table-wrap"><table><thead><tr><th>MONTADORA</th><th>PAÍS</th><th>CADASTRO</th><th>AÇÕES</th></tr></thead><tbody id="table-montadoras" data-test="table-montadoras"></tbody></table></div>
+            <p class="empty-state" id="empty-montadoras" data-test="empty-montadoras" hidden>Nenhuma montadora cadastrada.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="footer">AutoGestão <span>•</span> Interface de gerenciamento da API de automóveis</footer>
+    </main>
+  </div>
+</body>
+</html>

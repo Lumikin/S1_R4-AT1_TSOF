@@ -1,0 +1,5 @@
+/node_modules
+.vitest/
+package-lock.json
+.env
+.env.test
